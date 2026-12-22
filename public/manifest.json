@@ -1,0 +1,17 @@
+{
+  "name": "Jumuiya Ndogo za Kikristo",
+  "short_name": "Jumuiya",
+  "description": "Mfumo wa usimamizi wa Jumuiya Ndogo za Kikristo Tanzania",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0F2942",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,348 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LiturgicalSeason {
+  ORDINARY_TIME
+  ADVENT
+  LENT
+  CHRISTMAS
+  EASTER
+  PENTECOST
+}
+
+enum OrgRole {
+  MEMBER
+  CHAIR
+  VICE_CHAIR
+  SECRETARY
+  VICE_SECRETARY
+  TREASURER
+  VICE_TREASURER
+  YOUTH_REP
+  WOMEN_REP
+  COMMITTEE_MEMBER
+  ZONE_LEADER
+  OUTSTATION_ADMIN
+  PARISH_ADMIN
+  PARISH_ACCOUNTANT
+}
+
+enum AgendaItemType {
+  OPENING_PRAYER
+  GOSPEL_READING
+  REFLECTION
+  ATTENDANCE
+  CLOSING_PRAYER
+  ANNOUNCEMENTS
+}
+
+enum AnnouncementGroupTag {
+  JUMUIYA
+  KANDA
+  PAROKIA
+  WAWATA
+  VIWAWA
+  EVENT
+}
+
+enum AnnouncementStatus {
+  ACTIVE
+  CARRIED_OVER
+  COMPLETED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  EXCUSED
+}
+
+enum PrayerCategory {
+  OPENING
+  CLOSING
+  LITANY
+  SPECIAL
+}
+
+enum FundType {
+  JUMUIYA_INTERNAL
+  PARISH_REMITTANCE
+}
+
+enum RemittanceStatus {
+  DRAFT
+  SUBMITTED_TO_ZONE
+  SUBMITTED_TO_PARISH
+  CONFIRMED
+  REJECTED
+}
+
+enum MembershipApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model LiturgicalConfig {
+  id           String           @id @default(cuid())
+  activeSeason LiturgicalSeason @default(CHRISTMAS)
+  updatedAt    DateTime         @updatedAt
+}
+
+model Diocese {
+  id       String   @id @default(cuid())
+  name     String
+  parishes Parish[]
+}
+
+model Parish {
+  id                String            @id @default(cuid())
+  dioceseId         String
+  name              String
+  diocese           Diocese           @relation(fields: [dioceseId], references: [id])
+  outstations       Outstation[]
+  memberships       OrgMembership[]   @relation("ParishMembership")
+  remittanceBatches RemittanceBatch[] @relation("ParishRemittance")
+
+  @@unique([dioceseId, name])
+}
+
+model Outstation {
+  id                String            @id @default(cuid())
+  parishId          String
+  name              String
+  parish            Parish            @relation(fields: [parishId], references: [id], onDelete: Cascade)
+  zones             Zone[]
+  memberships       OrgMembership[]   @relation("OutstationMembership")
+  remittanceBatches RemittanceBatch[] @relation("OutstationRemittance")
+
+  @@unique([parishId, name])
+}
+
+model Zone {
+  id                String            @id @default(cuid())
+  outstationId      String
+  name              String
+  outstation        Outstation        @relation(fields: [outstationId], references: [id], onDelete: Cascade)
+  jumuiya           Jumuiya[]
+  memberships       OrgMembership[]   @relation("ZoneMembership")
+  remittanceBatches RemittanceBatch[] @relation("ZoneRemittance")
+
+  @@unique([outstationId, name])
+}
+
+model Jumuiya {
+  id                 String               @id @default(cuid())
+  zoneId             String
+  name               String
+  defaultMeetingDay  String
+  defaultMeetingTime String
+  zone               Zone                 @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  memberships        OrgMembership[]      @relation("JumuiyaMembership")
+  agendaItems        MeetingAgendaItem[]
+  meetings           JumuiyaMeeting[]
+  contributions      ContributionRecord[]
+  expenses           InternalExpense[]
+  remittanceBatches  RemittanceBatch[]
+
+  @@unique([zoneId, name])
+}
+
+model User {
+  id                    String               @id @default(cuid())
+  fullName              String
+  phone                 String               @unique
+  email                 String?              @unique
+  passwordHash          String
+  isActive              Boolean              @default(true)
+  createdAt             DateTime             @default(now())
+  memberships           OrgMembership[]
+  createdMeetings       JumuiyaMeeting[]     @relation("MeetingCreator")
+  attendance            AttendanceRecord[]
+  contributions         ContributionRecord[] @relation("ContributingMember")
+  recordedContributions ContributionRecord[] @relation("ContributionRecorder")
+  approvedExpenses      InternalExpense[]    @relation("ExpenseApprover")
+  submittedRemittances  RemittanceBatch[]    @relation("RemittanceSubmitter")
+  confirmedRemittances  RemittanceBatch[]    @relation("RemittanceConfirmer")
+  auditLogs             AuditLog[]
+  approvedMemberships   OrgMembership[]      @relation("MembershipApprover")
+}
+
+model OrgMembership {
+  id             String                   @id @default(cuid())
+  userId         String
+  role           OrgRole
+  approvalStatus MembershipApprovalStatus @default(APPROVED)
+  approvedById   String?
+  approvedAt     DateTime?
+  parishId       String?
+  outstationId   String?
+  zoneId         String?
+  jumuiyaId      String?
+  startDate      DateTime                 @default(now())
+  endDate        DateTime?
+  isActive       Boolean                  @default(true)
+  user           User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parish         Parish?                  @relation("ParishMembership", fields: [parishId], references: [id], onDelete: Cascade)
+  outstation     Outstation?              @relation("OutstationMembership", fields: [outstationId], references: [id], onDelete: Cascade)
+  zone           Zone?                    @relation("ZoneMembership", fields: [zoneId], references: [id], onDelete: Cascade)
+  jumuiya        Jumuiya?                 @relation("JumuiyaMembership", fields: [jumuiyaId], references: [id], onDelete: Cascade)
+  approvedBy     User?                    @relation("MembershipApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@index([userId, isActive])
+  @@index([jumuiyaId, role, isActive])
+  @@index([zoneId, role, isActive])
+  @@index([parishId, role, isActive])
+}
+
+model MeetingAgendaItem {
+  id        String          @id @default(cuid())
+  jumuiyaId String
+  meetingId String?
+  itemType  AgendaItemType
+  sortOrder Int
+  isEnabled Boolean         @default(true)
+  jumuiya   Jumuiya         @relation(fields: [jumuiyaId], references: [id], onDelete: Cascade)
+  meeting   JumuiyaMeeting? @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@unique([jumuiyaId, meetingId, itemType])
+  @@index([jumuiyaId, sortOrder])
+  @@index([meetingId, sortOrder])
+}
+
+model JumuiyaMeeting {
+  id                String                @id @default(cuid())
+  jumuiyaId         String
+  meetingDate       DateTime
+  hostName          String
+  openingPrayerText String?
+  gospelRef         String?
+  reflectionNotes   String?
+  closingPrayerText String?
+  createdById       String
+  jumuiya           Jumuiya               @relation(fields: [jumuiyaId], references: [id], onDelete: Cascade)
+  createdBy         User                  @relation("MeetingCreator", fields: [createdById], references: [id])
+  agendaItems       MeetingAgendaItem[]
+  announcements     MeetingAnnouncement[]
+  attendanceRecords AttendanceRecord[]
+
+  @@index([jumuiyaId, meetingDate])
+}
+
+model MeetingAnnouncement {
+  id            String                @id @default(cuid())
+  meetingId     String
+  carriedFromId String?
+  title         String
+  details       String
+  groupTag      AnnouncementGroupTag
+  status        AnnouncementStatus    @default(ACTIVE)
+  meeting       JumuiyaMeeting        @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  carriedFrom   MeetingAnnouncement?  @relation("AnnouncementCarryOver", fields: [carriedFromId], references: [id], onDelete: SetNull)
+  carriedTo     MeetingAnnouncement[] @relation("AnnouncementCarryOver")
+
+  @@index([meetingId, status])
+  @@index([groupTag, status])
+}
+
+model AttendanceRecord {
+  id        String           @id @default(cuid())
+  meetingId String
+  userId    String
+  status    AttendanceStatus
+  meeting   JumuiyaMeeting   @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([meetingId, userId])
+  @@index([userId, meetingId])
+}
+
+model PrayerBookEntry {
+  id        String         @id @default(cuid())
+  category  PrayerCategory
+  title     String
+  contentSw String
+  contentEn String
+  contentFr String
+  contentLa String
+
+  @@index([category])
+}
+
+model ContributionRecord {
+  id           String   @id @default(cuid())
+  jumuiyaId    String
+  memberId     String
+  fundType     FundType
+  campaignName String
+  amountTzs    Int
+  paymentDate  DateTime
+  receiptRef   String?
+  recordedById String
+  jumuiya      Jumuiya  @relation(fields: [jumuiyaId], references: [id], onDelete: Cascade)
+  member       User     @relation("ContributingMember", fields: [memberId], references: [id])
+  recordedBy   User     @relation("ContributionRecorder", fields: [recordedById], references: [id])
+
+  @@index([jumuiyaId, fundType, paymentDate])
+  @@index([memberId, paymentDate])
+}
+
+model InternalExpense {
+  id           String   @id @default(cuid())
+  jumuiyaId    String
+  description  String
+  amountTzs    Int
+  approvedById String
+  expenseDate  DateTime
+  jumuiya      Jumuiya  @relation(fields: [jumuiyaId], references: [id], onDelete: Cascade)
+  approvedBy   User     @relation("ExpenseApprover", fields: [approvedById], references: [id])
+
+  @@index([jumuiyaId, expenseDate])
+}
+
+model RemittanceBatch {
+  id                 String           @id @default(cuid())
+  jumuiyaId          String
+  zoneId             String
+  outstationId       String
+  parishId           String
+  campaignName       String
+  targetAmountTzs    Int
+  submittedAmountTzs Int
+  status             RemittanceStatus @default(DRAFT)
+  paymentRef         String?
+  submittedById      String
+  confirmedById      String?
+  confirmedAt        DateTime?
+  jumuiya            Jumuiya          @relation(fields: [jumuiyaId], references: [id], onDelete: Cascade)
+  zone               Zone             @relation("ZoneRemittance", fields: [zoneId], references: [id])
+  outstation         Outstation       @relation("OutstationRemittance", fields: [outstationId], references: [id])
+  parish             Parish           @relation("ParishRemittance", fields: [parishId], references: [id])
+  submittedBy        User             @relation("RemittanceSubmitter", fields: [submittedById], references: [id])
+  confirmedBy        User?            @relation("RemittanceConfirmer", fields: [confirmedById], references: [id])
+
+  @@index([parishId, status])
+  @@index([zoneId, status])
+  @@index([jumuiyaId, status])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  roleAtTime String
+  action     String
+  entityType String
+  entityId   String
+  details    Json
+  createdAt  DateTime @default(now())
+  actor      User     @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+}

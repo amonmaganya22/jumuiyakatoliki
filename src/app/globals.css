@@ -1,0 +1,901 @@
+:root {
+  --primary: #0f2942;
+  --primary-hover: #183a57;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --surface: #f8fafc;
+  --white: #ffffff;
+  --danger: #991b1b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--white);
+  color: var(--text);
+  font-family: Inter, "Plus Jakarta Sans", Arial, sans-serif;
+  font-size: 16px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--white);
+}
+
+.auth-card {
+  width: min(100%, 440px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  padding: 32px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+.auth-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.auth-header h1 {
+  margin: 0;
+  max-width: 280px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.church-mark {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+}
+
+.church-mark::before,
+.church-mark span::before {
+  content: "";
+  position: absolute;
+  background: var(--primary);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.church-mark::before {
+  top: 9px;
+  width: 4px;
+  height: 34px;
+}
+
+.church-mark span::before {
+  top: 21px;
+  width: 28px;
+  height: 4px;
+}
+
+.language-field {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.language-field select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text);
+  padding: 10px 12px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 18px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.auth-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.auth-tabs button.active {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+}
+
+.auth-form select {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text);
+  padding: 10px 12px;
+}
+
+.form-success {
+  margin: 0;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #065f46;
+  padding: 12px;
+  font-weight: 700;
+}
+
+.role-form {
+  display: flex;
+  gap: 8px;
+}
+
+.role-form select {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  padding: 8px;
+}
+
+.auth-form label > span,
+.dashboard-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.auth-form input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text);
+  padding: 10px 12px;
+  outline: none;
+}
+
+.auth-form input:focus,
+.language-field select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 41, 66, 0.12);
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 48px;
+}
+
+.password-field button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 48px;
+  border-radius: 8px;
+  padding: 10px 18px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--white);
+}
+
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.8;
+}
+
+.secondary-button {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.dashboard-shell {
+  min-height: 100vh;
+  background: var(--surface);
+}
+
+.dashboard-header {
+  height: 72px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+
+.header-title,
+.header-actions,
+.card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-title h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.header-actions {
+  gap: 8px;
+}
+
+.icon-button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.locale-select {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text);
+  padding: 8px 10px;
+}
+
+.dashboard-nav {
+  display: flex;
+  gap: 4px;
+  min-height: 56px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  padding: 6px 24px;
+}
+
+.nav-item {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav-item.active {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+}
+
+.dashboard-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.context-card {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  padding: 20px;
+}
+
+.context-card h2 {
+  margin: 0 0 4px;
+}
+
+.context-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.context-switcher {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.context-switcher label span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.context-switcher select {
+  min-height: 44px;
+  max-width: 280px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  padding: 8px 10px;
+}
+
+.dashboard-header h1,
+.dashboard-card h2 {
+  margin: 4px 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dashboard-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  padding: 24px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card-heading {
+  justify-content: space-between;
+  margin-bottom: 18px;
+  color: var(--primary);
+}
+
+.card-heading h2 {
+  color: var(--text);
+}
+
+.summary-list {
+  margin: 0;
+}
+
+.summary-list div {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+}
+
+.summary-list dt {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.summary-list dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.meeting-list {
+  display: grid;
+  gap: 8px;
+}
+
+.meeting-row {
+  display: grid;
+  gap: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.meeting-row span,
+.meeting-row small {
+  color: var(--muted);
+}
+
+.simple-header {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  padding: 12px 24px;
+}
+
+.simple-header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.meeting-layout,
+.prayer-layout {
+  max-width: 1100px;
+  margin: 24px auto;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px;
+  padding: 0 24px;
+}
+
+.step-list,
+.prayer-controls,
+.meeting-panel,
+.prayer-reader {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  padding: 16px;
+}
+
+.step-list {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.step-item {
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: 28px 1fr 18px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  padding: 8px;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.step-item > span {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
+.step-item.active {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.meeting-panel {
+  min-height: 440px;
+}
+
+.meeting-panel h2,
+.prayer-entry h2 {
+  margin: 6px 0 16px;
+  font-size: 28px;
+}
+
+.long-copy {
+  font-size: 20px;
+  line-height: 1.7;
+}
+
+.gospel-card {
+  border-left: 4px solid var(--primary);
+  background: var(--surface);
+  padding: 20px;
+  font-size: 20px;
+}
+
+.attendance-list,
+.announcement-list {
+  display: grid;
+  gap: 8px;
+}
+
+.attendance-row {
+  min-height: 52px;
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.announcement-card,
+.prayer-entry {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.announcement-card h3 {
+  margin: 10px 0 6px;
+}
+
+.announcement-card p,
+.prayer-entry p {
+  line-height: 1.65;
+}
+
+.status-badge {
+  display: inline-block;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.step-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.step-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.prayer-controls {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.prayer-controls label {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.prayer-controls select {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  padding: 8px 10px;
+}
+
+.prayer-reader {
+  display: grid;
+  gap: 12px;
+}
+
+.prayer-entry > span {
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.prayer-entry p {
+  margin: 0;
+  font-size: 20px;
+}
+
+.finance-layout,
+.admin-layout {
+  max-width: 1100px;
+  margin: 24px auto;
+  display: grid;
+  gap: 16px;
+  padding: 0 24px;
+}
+
+.finance-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  padding: 20px;
+}
+
+.ledger-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ledger-grid article {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 16px;
+}
+
+.ledger-grid strong {
+  font-size: 24px;
+  color: var(--primary);
+}
+
+.table-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.table-row > div {
+  display: grid;
+  gap: 3px;
+}
+
+.table-row span,
+.table-row time {
+  color: var(--muted);
+}
+
+.finance-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.finance-form label,
+.season-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.finance-form input,
+.finance-form select,
+.season-form select {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  padding: 8px 10px;
+}
+
+.finance-form .primary-button {
+  align-self: end;
+}
+
+.season-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.season-form label {
+  flex: 1;
+}
+
+.hierarchy-list {
+  display: grid;
+  gap: 8px;
+}
+
+.hierarchy-list details {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.hierarchy-list summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.hierarchy-zone {
+  display: grid;
+  grid-template-columns: 120px repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+@media (max-width: 520px) {
+  .auth-shell {
+    align-items: start;
+    padding: 16px;
+  }
+
+  .auth-card {
+    padding: 20px;
+  }
+
+  .dashboard-shell {
+    padding: 0;
+  }
+
+  .dashboard-header {
+    height: 64px;
+    padding: 0 12px;
+  }
+
+  .header-title .eyebrow {
+    display: none;
+  }
+
+  .locale-select {
+    max-width: 112px;
+  }
+
+  .dashboard-nav {
+    padding: 6px 8px;
+  }
+
+  .dashboard-content {
+    padding: 16px;
+  }
+
+  .context-card,
+  .context-switcher {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .context-switcher select {
+    max-width: none;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-list div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .simple-header {
+    min-height: 64px;
+    padding: 10px 16px;
+  }
+
+  .meeting-layout,
+  .prayer-layout {
+    grid-template-columns: 1fr;
+    margin: 16px auto;
+    padding: 0 16px;
+  }
+
+  .step-list {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .step-item {
+    min-width: 180px;
+  }
+
+  .meeting-panel h2,
+  .prayer-entry h2 {
+    font-size: 24px;
+  }
+
+  .long-copy,
+  .prayer-entry p {
+    font-size: 18px;
+  }
+
+  .finance-layout,
+  .admin-layout {
+    margin: 16px auto;
+    padding: 0 16px;
+  }
+
+  .ledger-grid,
+  .finance-form {
+    grid-template-columns: 1fr;
+  }
+
+  .table-row {
+    grid-template-columns: 1fr;
+  }
+
+  .season-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .hierarchy-zone {
+    grid-template-columns: 1fr;
+  }
+}
